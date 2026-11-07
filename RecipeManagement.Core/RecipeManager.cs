@@ -3,68 +3,130 @@ using System.Collections.Generic;
 
 namespace RecipeManagement.Core;
 
-/// <summary>
-/// Implement this class using the five Part A collections as private fields:
-/// Dictionary&lt;int, Recipe&gt;, List&lt;string&gt;, LinkedList&lt;int&gt;,
-/// Stack&lt;int&gt; and Queue&lt;string&gt;.
-/// </summary>
 public sealed class RecipeManager : IRecipeManager
 {
-    // TODO Part A: add your private collection fields here.
+    private readonly Dictionary<int, Recipe> recipes = new();
+    private readonly List<string> shoppingList = new();
+    private readonly LinkedList<int> cookingPlan = new();
+    private readonly Stack<int> removedRecipes = new();
+    private readonly Queue<string> instructions = new();
 
     public RecipeManager(IEnumerable<Recipe> recipes)
     {
-        // TODO Part A: validate recipes and build Dictionary<int, Recipe>.
-        _ = recipes;
+        ArgumentNullException.ThrowIfNull(recipes);
+        foreach (Recipe recipe in recipes)
+        {
+            if (recipe is null || !AddRecipe(recipe))
+            {
+                throw new ArgumentException("Recipes must have positive, unique IDs and non-blank titles.", nameof(recipes));
+            }
+        }
     }
 
-    public int RecipeCount => 0;
-    public int ShoppingItemCount => 0;
-    public int CookingPlanCount => 0;
-    public int PendingInstructionCount => 0;
-    public int RemovedRecipeCount => 0;
+    public int RecipeCount => recipes.Count;
+    public int ShoppingItemCount => shoppingList.Count;
+    public int CookingPlanCount => cookingPlan.Count;
+    public int PendingInstructionCount => instructions.Count;
+    public int RemovedRecipeCount => removedRecipes.Count;
 
-    public bool AddRecipe(Recipe recipe) =>
-        throw new NotImplementedException("Part A: implement AddRecipe.");
+    public bool AddRecipe(Recipe recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        if (recipe.Id <= 0 || string.IsNullOrWhiteSpace(recipe.Title))
+        {
+            return false;
+        }
+        return recipes.TryAdd(recipe.Id, recipe);
+    }
 
-    public Recipe? FindRecipe(int recipeId) =>
-        throw new NotImplementedException("Part A: implement FindRecipe.");
+    public Recipe? FindRecipe(int recipeId)
+    {
+        recipes.TryGetValue(recipeId, out Recipe? recipe);
+        return recipe;
+    }
 
-    public bool RemoveRecipe(int recipeId) =>
-        throw new NotImplementedException("Part A: implement RemoveRecipe.");
+    public bool RemoveRecipe(int recipeId)
+    {
+        if (cookingPlan.Contains(recipeId))
+        {
+            return false;
+        }
+        return recipes.Remove(recipeId);
+    }
 
-    public int AddIngredientsToShoppingList(int recipeId) =>
-        throw new NotImplementedException("Part A: implement AddIngredientsToShoppingList.");
+    public int AddIngredientsToShoppingList(int recipeId)
+    {
+        Recipe? recipe = FindRecipe(recipeId);
+        if (recipe is null)
+        {
+            return 0;
+        }
+        shoppingList.AddRange(recipe.Ingredients);
+        return recipe.Ingredients.Count;
+    }
 
     public IReadOnlyList<string> GetShoppingList() =>
-        throw new NotImplementedException("Part A: implement GetShoppingList.");
+        new List<string>(shoppingList);
 
     public void ClearShoppingList() =>
-        throw new NotImplementedException("Part A: implement ClearShoppingList.");
+        shoppingList.Clear();
 
-    public bool AddRecipeToCookingPlan(int recipeId) =>
-        throw new NotImplementedException("Part A: implement AddRecipeToCookingPlan.");
+    public bool AddRecipeToCookingPlan(int recipeId)
+    {
+        if (!recipes.ContainsKey(recipeId) || cookingPlan.Contains(recipeId))
+        {
+            return false;
+        }
+        cookingPlan.AddLast(recipeId);
+        return true;
+    }
 
-    public bool RemoveRecipeFromCookingPlan(int recipeId) =>
-        throw new NotImplementedException("Part A: implement RemoveRecipeFromCookingPlan.");
+    public bool RemoveRecipeFromCookingPlan(int recipeId)
+    {
+        if (!cookingPlan.Remove(recipeId))
+        {
+            return false;
+        }
+        removedRecipes.Push(recipeId);
+        return true;
+    }
 
-    public bool RestoreLastRemovedRecipe() =>
-        throw new NotImplementedException("Part A: implement RestoreLastRemovedRecipe.");
+    public bool RestoreLastRemovedRecipe()
+    {
+        if (removedRecipes.Count == 0)
+        {
+            return false;
+        }
+        int recipeId = removedRecipes.Pop();
+        return AddRecipeToCookingPlan(recipeId);
+    }
 
     public int? PeekLastRemovedRecipe() =>
-        throw new NotImplementedException("Part A: implement PeekLastRemovedRecipe.");
+        removedRecipes.Count == 0 ? null : removedRecipes.Peek();
 
     public IReadOnlyList<int> GetCookingPlan() =>
-        throw new NotImplementedException("Part A: implement GetCookingPlan.");
+        new List<int>(cookingPlan);
 
-    public bool StartCooking(int recipeId) =>
-        throw new NotImplementedException("Part A: implement StartCooking.");
+    public bool StartCooking(int recipeId)
+    {
+        Recipe? recipe = FindRecipe(recipeId);
+        if (recipe is null || recipe.Instructions.Count == 0)
+        {
+            return false;
+        }
+        instructions.Clear();
+        foreach (string instruction in recipe.Instructions)
+        {
+            instructions.Enqueue(instruction);
+        }
+        return true;
+    }
 
     public string? PeekNextInstruction() =>
-        throw new NotImplementedException("Part A: implement PeekNextInstruction.");
+        instructions.Count == 0 ? null : instructions.Peek();
 
     public string? CompleteNextInstruction() =>
-        throw new NotImplementedException("Part A: implement CompleteNextInstruction.");
+        instructions.Count == 0 ? null : instructions.Dequeue();
 
     public IReadOnlyList<Recipe> SearchByTitle(string searchText) =>
         throw new NotImplementedException("Part B: implement SearchByTitle.");
