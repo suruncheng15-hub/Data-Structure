@@ -141,8 +141,18 @@ public sealed class RecipeManager : IRecipeManager
             .ToArray();
     }
 
-    public IReadOnlyList<Recipe> SearchByIngredient(string searchText) =>
-        throw new NotImplementedException("Part B: implement SearchByIngredient.");
+    public IReadOnlyList<Recipe> SearchByIngredient(string searchText)
+    {
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            return recipes.Values.ToArray();
+        }
+
+        return recipes.Values
+            .Where(recipe => recipe.Ingredients.Any(ingredient =>
+                ingredient.Contains(searchText, StringComparison.OrdinalIgnoreCase)))
+            .ToArray();
+    }
 
     public IReadOnlyList<Recipe> GetHighestProteinRecipes(int count) =>
         throw new NotImplementedException("Part B: implement GetHighestProteinRecipes.");

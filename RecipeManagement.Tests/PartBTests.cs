@@ -32,4 +32,30 @@ public sealed class PartBTests
 
         Assert.Equal(1, Assert.Single(manager.SearchByTitle("  ")).Id);
     }
+
+    [Fact]
+    public void IngredientSearchMatchesOriginalStringsAndReturnsEachRecipeOnce()
+    {
+        IRecipeManager manager = new RecipeManager(new[]
+        {
+            new Recipe
+            {
+                Id = 1,
+                Title = "Soup",
+                Ingredients = new() { "2 cloves Garlic", "1 tsp garlic powder" }
+            },
+            new Recipe
+            {
+                Id = 2,
+                Title = "Garlic Toast",
+                Ingredients = new() { "1 slice bread" }
+            },
+            new Recipe { Id = 3, Title = "Salad" }
+        });
+
+        Assert.Equal(1, Assert.Single(manager.SearchByIngredient("gARL")).Id);
+        Assert.Equal(1, Assert.Single(manager.SearchByIngredient("cloves garlic")).Id);
+        Assert.Empty(manager.SearchByIngredient("ginger"));
+        Assert.Equal(3, manager.SearchByIngredient("  ").Count);
+    }
 }
