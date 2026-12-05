@@ -93,4 +93,27 @@ public sealed class PartBTests
         Assert.False(manager.AddSavedRecipe(1));
         Assert.True(manager.IsRecipeSaved(1));
     }
+
+    [Fact]
+    public void SavedRecipeIdsReflectAddsAndRemovals()
+    {
+        IRecipeManager manager = new RecipeManager(new[]
+        {
+            new Recipe { Id = 1, Title = "Soup" },
+            new Recipe { Id = 2, Title = "Salad" }
+        });
+
+        Assert.Empty(manager.GetSavedRecipes());
+        Assert.False(manager.RemoveSavedRecipe(1));
+        Assert.True(manager.AddSavedRecipe(1));
+        Assert.True(manager.AddSavedRecipe(2));
+        Assert.Equal(new[] { 1, 2 }, manager.GetSavedRecipes().Order());
+
+        Assert.True(manager.RemoveSavedRecipe(1));
+        Assert.False(manager.RemoveSavedRecipe(1));
+        Assert.False(manager.IsRecipeSaved(1));
+        Assert.Equal(2, Assert.Single(manager.GetSavedRecipes()));
+        Assert.True(manager.RemoveSavedRecipe(2));
+        Assert.Empty(manager.GetSavedRecipes());
+    }
 }
