@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace RecipeManagement.Core;
 
@@ -128,8 +129,17 @@ public sealed class RecipeManager : IRecipeManager
     public string? CompleteNextInstruction() =>
         instructions.Count == 0 ? null : instructions.Dequeue();
 
-    public IReadOnlyList<Recipe> SearchByTitle(string searchText) =>
-        throw new NotImplementedException("Part B: implement SearchByTitle.");
+    public IReadOnlyList<Recipe> SearchByTitle(string searchText)
+    {
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            return recipes.Values.ToArray();
+        }
+
+        return recipes.Values
+            .Where(recipe => recipe.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+    }
 
     public IReadOnlyList<Recipe> SearchByIngredient(string searchText) =>
         throw new NotImplementedException("Part B: implement SearchByIngredient.");
