@@ -116,4 +116,33 @@ public sealed class PartBTests
         Assert.True(manager.RemoveSavedRecipe(2));
         Assert.Empty(manager.GetSavedRecipes());
     }
+
+    [Fact]
+    public void SearchResultCanBePlannedCookedAndSaved()
+    {
+        IRecipeManager manager = new RecipeManager(new[]
+        {
+            new Recipe
+            {
+                Id = 7,
+                Title = "Lentil Soup",
+                Ingredients = new() { "1 cup lentils" },
+                Instructions = new() { "Rinse the lentils", "Simmer until soft" },
+                Nutrition = new() { ProteinG = 18 }
+            },
+            new Recipe { Id = 8, Title = "Salad", Nutrition = new() { ProteinG = 3 } }
+        });
+
+        Recipe selected = Assert.Single(manager.SearchByIngredient("lentils"));
+        Assert.Equal(selected.Id, Assert.Single(manager.GetHighestProteinRecipes(1)).Id);
+        Assert.True(manager.AddRecipeToCookingPlan(selected.Id));
+        Assert.True(manager.StartCooking(selected.Id));
+        Assert.Equal("Rinse the lentils", manager.CompleteNextInstruction());
+        Assert.True(manager.AddSavedRecipe(selected.Id));
+        Assert.Equal(selected.Id, Assert.Single(manager.GetSavedRecipes()));
+        Assert.True(manager.RemoveSavedRecipe(selected.Id));
+        Assert.False(manager.IsRecipeSaved(selected.Id));
+        Assert.Equal(selected.Id, Assert.Single(manager.GetCookingPlan()));
+        Assert.Equal("Simmer until soft", manager.PeekNextInstruction());
+    }
 }
