@@ -19,4 +19,3 @@ The title search, ingredient search and protein report query the values in the e
 | Check whether a recipe is saved | HashSet | Average O(1) | The hash locates the bucket for the ID. |
 | Add a saved recipe | Dictionary and HashSet | Amortized average O(1) | Check the catalogue and insert the ID. A set resize takes longer. |
 | Remove a saved recipe | HashSet | Average O(1) | Find the ID by its hash and remove it if present. |
-| List saved recipe IDs | HashSet | O(s), where s is the number of saved IDs | Copy the IDs into the returned snapshot. |

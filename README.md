@@ -1,46 +1,23 @@
-# Recipe Management System — Part A
+# Recipe Management System — Part B
 
-Part A implements the recipe catalogue, shopping list, cooking plan, removed-recipe history and cooking instructions in `RecipeManager`. The Application menu and JSON loader are supplied.
+This console application searches a recipe catalogue by title or ingredient, reports the recipes with the most protein, and tracks saved recipes during the current session. It also supports the Part A shopping list, cooking plan and step-by-step cooking workflows.
 
-## What is supplied
+## Build, run and test
 
-- `RecipeManagement.Core/Models/` — recipe model classes
-- `RecipeManagement.Core/RecipeLoader.cs` — reads `data/recipes.json`
-- `RecipeManagement.Core/IRecipeManager.cs` — public API
-- `RecipeManagement.Application/` — console menu (options labelled PartA / PartB)
-- `RecipeManagement.Tests/` — example tests
-- `data/recipes.json` — recipe dataset
+Install the .NET 10 SDK. Run these commands from the directory containing `RecipeManagement.sln`.
 
-## Implementation
-
-**Part A** — `RecipeManager.cs` uses:
-
-- `Dictionary<int, Recipe>`
-- `List<string>`
-- `LinkedList<int>`
-- `Stack<int>`
-- `Queue<string>`
-
-**Part B** — LINQ searches, protein report and saved-recipe methods remain as starter stubs for the next assignment.
-
-## Build and run
-
-Install the .NET 10 SDK and run these commands from the folder containing `RecipeManagement.sln`:
-
-```bash
+```sh
 dotnet build
-dotnet test
 dotnet run --project RecipeManagement.Application -- data/recipes.json
+dotnet test
 ```
 
-Menu options 1–14 implement Part A. Options 15–21 belong to Part B and still print a **Not implemented** message.
+Menu options 15 and 16 search by title and ingredient. Option 17 shows the highest-protein recipes. Options 18–21 save a recipe, remove a saved recipe, list saved IDs and check whether an ID is saved. To try the workflow, search for `mongolian beef`, save an ID from the results, check that it is saved and then remove it.
 
-## Tests and version
+## Project structure
 
-The 3 supplied tests are retained. `PartATests.cs` adds 26 test cases covering the five collections, invalid and missing IDs, empty states, ordering, and a combined workflow. All 29 tests passed with .NET SDK 10.0.403; the build had no warnings or errors. The console was also checked with the supplied recipe dataset.
-
-The submitted source version is tagged `part-a-submission`. Local Git history starts on 7 November 2026. No remote repository was configured at packaging time.
-
-## AI acknowledgement
-
-AI acknowledgement: OpenAI Codex assisted with the Part A implementation, tests and build verification.
+- `RecipeManagement.Application` provides the console menu.
+- `RecipeManagement.Core` contains the catalogue, loader, models and public interface.
+- `RecipeManagement.Tests` contains the original and new xUnit tests. The Part B tests construct small catalogues and exercise the public interface.
+- `data/recipes.json` supplies the data used by the console application.
+- `Design.md` explains the collection choice, integration and time complexity.
