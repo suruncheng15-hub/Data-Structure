@@ -1,3 +1,4 @@
+using System.Linq;
 using RecipeManagement.Core;
 
 namespace RecipeManagement.Tests;
@@ -57,5 +58,23 @@ public sealed class PartBTests
         Assert.Equal(1, Assert.Single(manager.SearchByIngredient("cloves garlic")).Id);
         Assert.Empty(manager.SearchByIngredient("ginger"));
         Assert.Equal(3, manager.SearchByIngredient("  ").Count);
+    }
+
+    [Fact]
+    public void ProteinReportSortsKnownValuesAndRespectsTheLimit()
+    {
+        IRecipeManager manager = new RecipeManager(new[]
+        {
+            new Recipe { Id = 1, Title = "Bread", Nutrition = new() { ProteinG = 4.5 } },
+            new Recipe { Id = 2, Title = "Lentils", Nutrition = new() { ProteinG = 18 } },
+            new Recipe { Id = 3, Title = "Soup" },
+            new Recipe { Id = 4, Title = "Pasta", Nutrition = new() },
+            new Recipe { Id = 5, Title = "Tea", Nutrition = new() { ProteinG = 0 } }
+        });
+
+        Assert.Equal(new[] { 2, 1 }, manager.GetHighestProteinRecipes(2).Select(recipe => recipe.Id));
+        Assert.Equal(new[] { 2, 1, 5 }, manager.GetHighestProteinRecipes(10).Select(recipe => recipe.Id));
+        Assert.Empty(manager.GetHighestProteinRecipes(0));
+        Assert.Empty(manager.GetHighestProteinRecipes(-1));
     }
 }
