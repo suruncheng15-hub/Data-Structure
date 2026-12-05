@@ -77,4 +77,20 @@ public sealed class PartBTests
         Assert.Empty(manager.GetHighestProteinRecipes(0));
         Assert.Empty(manager.GetHighestProteinRecipes(-1));
     }
+
+    [Fact]
+    public void SavingRejectsUnknownAndDuplicateIds()
+    {
+        IRecipeManager manager = new RecipeManager(new[]
+        {
+            new Recipe { Id = 1, Title = "Soup" }
+        });
+
+        Assert.False(manager.IsRecipeSaved(1));
+        Assert.False(manager.AddSavedRecipe(99));
+        Assert.False(manager.IsRecipeSaved(99));
+        Assert.True(manager.AddSavedRecipe(1));
+        Assert.False(manager.AddSavedRecipe(1));
+        Assert.True(manager.IsRecipeSaved(1));
+    }
 }
