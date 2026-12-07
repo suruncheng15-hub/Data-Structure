@@ -12,7 +12,13 @@ dotnet run --project RecipeManagement.Application -- data/recipes.json
 dotnet test
 ```
 
-Menu options 15 and 16 search by title and ingredient. Option 17 shows the highest-protein recipes. Options 18–21 save a recipe, remove a saved recipe, list saved IDs and check whether an ID is saved. To try the workflow, search for `mongolian beef`, save an ID from the results, check that it is saved and then remove it.
+## Check the Part B workflow
+
+1. Choose option 15 and search for `mongolian beef`. Note a recipe ID from the results.
+2. Choose option 16 and search for `oyster sauce`. Each matching recipe appears once.
+3. Choose option 17 and enter `2`. The two displayed recipes should have protein values in descending order.
+4. Choose option 18 to save the ID from step 1. Option 20 should list that ID, and option 21 should report that it is saved.
+5. Choose option 19 to remove the ID. Option 21 should now report that it is unsaved.
 
 ## Project structure
 
