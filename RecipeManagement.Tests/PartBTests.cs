@@ -148,6 +148,22 @@ public sealed class PartBTests
     }
 
     [Fact]
+    public void PreviouslyListedSavedIdsSurviveLaterRemovals()
+    {
+        IRecipeManager manager = new RecipeManager(new[]
+        {
+            new Recipe { Id = 1, Title = "Soup" }
+        });
+        Assert.True(manager.AddSavedRecipe(1));
+
+        var savedBeforeRemoval = manager.GetSavedRecipes();
+
+        Assert.True(manager.RemoveSavedRecipe(1));
+        Assert.Equal(1, Assert.Single(savedBeforeRemoval));
+        Assert.Empty(manager.GetSavedRecipes());
+    }
+
+    [Fact]
     public void SearchResultCanBePlannedCookedAndSaved()
     {
         IRecipeManager manager = new RecipeManager(new[]
