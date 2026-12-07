@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using RecipeManagement.Core;
 
 namespace RecipeManagement.Application;
@@ -15,7 +16,12 @@ public static class Program
         while (true)
         {
             ConsoleMenu.PrintMenu(manager);
-            string choice = Console.ReadLine()?.Trim() ?? string.Empty;
+            string? choice = Console.ReadLine()?.Trim();
+            if (choice is null)
+            {
+                return;
+            }
+
             Console.WriteLine();
 
             try
@@ -117,6 +123,10 @@ public static class Program
                         Console.WriteLine("Unknown menu option.");
                         break;
                 }
+            }
+            catch (EndOfStreamException)
+            {
+                return;
             }
             catch (NotImplementedException exception)
             {

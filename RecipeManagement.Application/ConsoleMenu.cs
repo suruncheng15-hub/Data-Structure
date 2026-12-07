@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using RecipeManagement.Core;
 
 namespace RecipeManagement.Application;
@@ -193,7 +194,7 @@ public static class ConsoleMenu
         while (true)
         {
             Console.Write($"{label}: ");
-            if (int.TryParse(Console.ReadLine(), out int value))
+            if (int.TryParse(ReadLine(), out int value))
             {
                 return value;
             }
@@ -207,7 +208,7 @@ public static class ConsoleMenu
         Console.Write(defaultValue is null
             ? $"{label}: "
             : $"{label} [{defaultValue}]: ");
-        string value = Console.ReadLine()?.Trim() ?? string.Empty;
+        string value = ReadLine().Trim();
         return string.IsNullOrWhiteSpace(value)
             ? defaultValue ?? string.Empty
             : value;
@@ -233,4 +234,7 @@ public static class ConsoleMenu
         Console.Write("Press Enter to continue...");
         Console.ReadLine();
     }
+
+    private static string ReadLine() =>
+        Console.ReadLine() ?? throw new EndOfStreamException();
 }
