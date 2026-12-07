@@ -61,6 +61,24 @@ public sealed class PartBTests
     }
 
     [Fact]
+    public void SearchesReflectRecipesAddedToAndRemovedFromTheCatalogue()
+    {
+        IRecipeManager manager = new RecipeManager(Array.Empty<Recipe>());
+        var recipe = new Recipe { Id = 1, Title = "Carrot Soup", Ingredients = new() { "2 carrots" } };
+
+        Assert.Empty(manager.SearchByTitle("carrot"));
+        Assert.Empty(manager.SearchByIngredient("carrot"));
+
+        Assert.True(manager.AddRecipe(recipe));
+        Assert.Equal(1, Assert.Single(manager.SearchByTitle("carrot")).Id);
+        Assert.Equal(1, Assert.Single(manager.SearchByIngredient("carrot")).Id);
+
+        Assert.True(manager.RemoveRecipe(recipe.Id));
+        Assert.Empty(manager.SearchByTitle("carrot"));
+        Assert.Empty(manager.SearchByIngredient("carrot"));
+    }
+
+    [Fact]
     public void ProteinReportSortsKnownValuesAndRespectsTheLimit()
     {
         IRecipeManager manager = new RecipeManager(new[]
