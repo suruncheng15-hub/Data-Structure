@@ -97,6 +97,18 @@ public sealed class PartBTests
     }
 
     [Fact]
+    public void ProteinReportReturnsNoRowsWhenAllProteinValuesAreMissing()
+    {
+        IRecipeManager manager = new RecipeManager(new[]
+        {
+            new Recipe { Id = 1, Title = "Soup" },
+            new Recipe { Id = 2, Title = "Bread", Nutrition = new() }
+        });
+
+        Assert.Empty(manager.GetHighestProteinRecipes(3));
+    }
+
+    [Fact]
     public void SavingRejectsUnknownAndDuplicateIds()
     {
         IRecipeManager manager = new RecipeManager(new[]
